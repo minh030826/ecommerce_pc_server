@@ -34,7 +34,7 @@ module.exports = function(sequelize, DataTypes) {
         ]
       },
       {
-        name: "user_id",
+        name: "orders_ibfk_1",
         using: "BTREE",
         fields: [
           { name: "user_id" },

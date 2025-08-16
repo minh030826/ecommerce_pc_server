@@ -1,7 +1,7 @@
-const Sequelize = require('sequelize')
+const Sequelize = require("sequelize");
 module.exports = function (sequelize, DataTypes) {
   return sequelize.define(
-    'users',
+    "users",
     {
       id: {
         autoIncrement: true,
@@ -10,44 +10,54 @@ module.exports = function (sequelize, DataTypes) {
         primaryKey: true,
       },
       username: {
-        type: DataTypes.STRING(50),
-        allowNull: false,
-        unique: 'username',
-      },
-      email: {
         type: DataTypes.STRING(100),
         allowNull: false,
-        unique: 'email',
+      },
+      email: {
+        type: DataTypes.STRING(255),
+        allowNull: false,
+        unique: "email",
       },
       password: {
         type: DataTypes.STRING(255),
         allowNull: false,
       },
+      gender: {
+        type: DataTypes.ENUM("male", "female", "other"),
+        allowNull: true,
+      },
+      dob: {
+        type: DataTypes.DATEONLY,
+        allowNull: true,
+      },
+      role: {
+        type: DataTypes.ENUM("admin", "user"),
+        allowNull: true,
+        defaultValue: "user",
+      },
+      refresh_token: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+      },
     },
     {
       sequelize,
-      tableName: 'users',
+      tableName: "users",
       timestamps: false,
       indexes: [
         {
-          name: 'PRIMARY',
+          name: "PRIMARY",
           unique: true,
-          using: 'BTREE',
-          fields: [{ name: 'id' }],
+          using: "BTREE",
+          fields: [{ name: "id" }],
         },
         {
-          name: 'username',
+          name: "email",
           unique: true,
-          using: 'BTREE',
-          fields: [{ name: 'username' }],
-        },
-        {
-          name: 'email',
-          unique: true,
-          using: 'BTREE',
-          fields: [{ name: 'email' }],
+          using: "BTREE",
+          fields: [{ name: "email" }],
         },
       ],
     }
-  )
-}
+  );
+};

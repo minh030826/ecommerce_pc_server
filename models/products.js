@@ -12,8 +12,8 @@ module.exports = function(sequelize, DataTypes) {
       allowNull: false
     },
     price: {
-      type: DataTypes.DECIMAL(10,2),
-      allowNull: false
+      type: DataTypes.INTEGER,
+      allowNull: true
     },
     category_id: {
       type: DataTypes.INTEGER,
@@ -22,6 +22,10 @@ module.exports = function(sequelize, DataTypes) {
         model: 'categories',
         key: 'id'
       }
+    },
+    image: {
+      type: DataTypes.STRING(255),
+      allowNull: true
     }
   }, {
     sequelize,

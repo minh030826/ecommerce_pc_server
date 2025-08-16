@@ -1,85 +1,112 @@
-const path = require('path')
-const db = require('../config/db')
+const path = require("path");
+const db = require("../config/db");
+
+const { categories } = require("../models");
 
 const getAllCategories = async (req, res) => {
   try {
-    const [result] = await db.query('SELECT * FROM categories')
-    res.json(result)
+    const { page, limit } = req.query;
+
+    if (page && limit) {
+      const offset = (page - 1) * limit;
+      const result = await categories.findAndCountAll({
+        limit: parseInt(limit),
+        offset: parseInt(offset),
+      });
+
+      res.json({
+        data: result.rows,
+        meta: {
+          total: result.count,
+          page: parseInt(page),
+          limit: parseInt(limit),
+          totalPages: Math.ceil(result.count / limit),
+        },
+      });
+    } else {
+      const allCategories = await categories.findAll();
+      res.json(allCategories);
+    }
   } catch (error) {
-    console.error(error)
-    res.status(500).json({ message: 'Lỗi server' })
+    console.error("Error in getAllCategories:", error);
+    res.status(500).json({ message: "Lỗi server", error: error.message });
   }
-}
+};
 
 const getCategoryById = async (req, res) => {
   try {
-    const { id } = req.params
-    const [result] = await db.query('SELECT * FROM categories WHERE id = ?', [
-      id,
-    ])
+    const { id } = req.params;
+    const category = await categories.findByPk(id);
 
-    if (result.length === 0) {
-      return res.status(404).json({ message: 'Không tìm thấy sản phẩm' })
+    if (!category) {
+      return res.status(404).json({ message: "Không tìm thấy danh mục" });
     }
-    res.json(result[0])
+    res.json(category);
   } catch (error) {
-    // ... xử lý lỗi
+    console.error("Error in getCategoryById:", error);
+    res.status(500).json({ message: "Lỗi server" });
   }
-}
+};
 
 const createCategory = async (req, res) => {
   try {
-    const { name } = req.body
+    const { name } = req.body;
 
-    const sql = 'INSERT INTO categories (name) VALUES (?)'
-    const [result] = await db.query(sql, [name])
+    if (!name || typeof name !== "string" || name.trim() === "") {
+      return res.status(400).json({
+        message: "Tên danh mục là bắt buộc và phải là chuỗi không rỗng",
+      });
+    }
 
-    res.status(201).json({
-      id: result.insertId,
-      ...req.body,
-    })
+    const newCategory = await categories.create({
+      name: name.trim(),
+    });
+
+    res.status(201).json(newCategory);
   } catch (error) {
-    // ... xử lý lỗi
+    console.error("Error in createCategory:", error);
+    res.status(500).json({ message: "Lỗi server", error: error.message });
   }
-}
+};
 
 const updateCategory = async (req, res) => {
   try {
-    const { id } = req.params
-    const { name } = req.body
+    const { id } = req.params;
+    const { name } = req.body;
 
-    const sql = 'UPDATE categories SET name = ? WHERE id = ?'
-    const [result] = await db.query(sql, [name, id])
-
-    if (result.affectedRows === 0) {
+    const category = await categories.findByPk(id);
+    if (!category) {
       return res
         .status(404)
-        .json({ message: 'Không tìm thấy sản phẩm để cập nhật' })
+        .json({ message: "Không tìm thấy danh mục để cập nhật" });
     }
-    res.json({
-      id: id,
-      ...req.body,
-    })
+
+    await category.update({ name });
+    res.json(category);
   } catch (error) {
-    // ... xử lý lỗi
+    console.error("Error in updateCategory:", error);
+    res.status(500).json({ message: "Lỗi server", error: error.message });
   }
-}
+};
 
 const deleteCategory = async (req, res) => {
   try {
-    const { id } = req.params
+    const { id } = req.params;
 
-    const sql = 'DELETE FROM categories WHERE id = ?'
-    const [result] = await db.query(sql, [id])
-
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ message: 'Không tìm thấy sản phẩm để xóa' })
+    const category = await categories.findByPk(id);
+    if (!category) {
+      return res
+        .status(404)
+        .json({ message: "Không tìm thấy danh mục để xóa" });
     }
-    res.json({ message: 'Xóa sản phẩm thành công' })
+
+    await category.destroy();
+    res.json({ message: "Xóa danh mục thành công" });
   } catch (error) {
-    // ... xử lý lỗi
+    console.error("Error in deleteCategory:", error);
+    res.status(500).json({ message: "Lỗi server", error: error.message });
   }
-}
+};
 
 module.exports = {
   getAllCategories,
@@ -87,4 +114,4 @@ module.exports = {
   createCategory,
   updateCategory,
   deleteCategory,
-}
+};

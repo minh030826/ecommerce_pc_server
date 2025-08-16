@@ -12,22 +12,22 @@
 
 // module.exports = pool.promise()
 
-const { Sequelize } = require('sequelize')
+const { Sequelize } = require("sequelize");
 
-const sequelize = new Sequelize('ecommerce_db', 'root', 'Aa@12345', {
-  host: 'localhost',
-  dialect: 'mysql',
-})
+const sequelize = new Sequelize("ecommerce_db", "root", "Mysql@030826", {
+  host: "localhost",
+  dialect: "mysql",
+});
 
 const checkConnection = async () => {
   try {
-    await sequelize.authenticate()
-    console.log('Kết nối đến cơ sở dữ liệu thành công.')
+    await sequelize.authenticate();
+    console.log("Kết nối đến cơ sở dữ liệu thành công.");
   } catch (error) {
-    console.error('Không thể kết nối đến cơ sở dữ liệu:', error)
+    console.error("Không thể kết nối đến cơ sở dữ liệu:", error);
   }
-}
+};
 
-checkConnection()
+checkConnection();
 
-module.exports = sequelize
+module.exports = sequelize;
